@@ -77,6 +77,7 @@ let storageAvailable = true;
 let saveTimer = null;
 
 function profileDataKey(id) { return `cs-notes-profile-${id}-v1`; }
+function searchHistoryKey(id) { return `cs-notes-search-history-${id}-v1`; }
 
 function generateId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1427,7 +1428,7 @@ function deleteProfile(id) {
   const confirmed = confirm(`Delete "${p.name}"'s profile and all of their saved notes and progress? This can't be undone.`);
   if (!confirmed) return;
 
-  try { localStorage.removeItem(profileDataKey(id)); } catch (e) { /* ignore */ }
+  try { localStorage.removeItem(profileDataKey(id)); localStorage.removeItem(searchHistoryKey(id)); } catch (e) { /* ignore */ }
   profiles = profiles.filter(pr => pr.id !== id);
 
   if (id === activeProfileId) {
@@ -1925,7 +1926,105 @@ function searchTopics(query) {
   return results.slice(0, 20).map(r => r.item);
 }
 
+/* ---------- Recent searches ----------
+   Remembered per profile, on this device only. Kept: the last 10. Shown when the search box is empty:
+   10 on phones, 5 on computers. A search is remembered when you press Enter or open a result. */
+const SEARCH_HISTORY_KEEP = 10;
+const searchHistoryShown = () => (mobileQuery.matches ? 10 : 5);
+let historyMode = false;
+let currentHistory = [];
+let historyHighlight = -1;
+const ICON_CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+
+function loadSearchHistory() {
+  try {
+    const a = JSON.parse(localStorage.getItem(searchHistoryKey(activeProfileId)));
+    return Array.isArray(a) ? a.filter(x => typeof x === "string" && x.trim()).slice(0, SEARCH_HISTORY_KEEP) : [];
+  } catch (e) { return []; }
+}
+
+function saveSearchHistory(list) {
+  try {
+    if (list.length) localStorage.setItem(searchHistoryKey(activeProfileId), JSON.stringify(list.slice(0, SEARCH_HISTORY_KEEP)));
+    else localStorage.removeItem(searchHistoryKey(activeProfileId));
+  } catch (e) { /* storage full or blocked: history is a convenience, never an error */ }
+}
+
+function rememberSearch(q) {
+  q = String(q || "").trim().replace(/\s+/g, " ").slice(0, 80);
+  if (q.length < 2) return;
+  const list = loadSearchHistory().filter(x => x.toLowerCase() !== q.toLowerCase());
+  list.unshift(q);
+  saveSearchHistory(list);
+}
+
+function forgetSearch(q) {
+  saveSearchHistory(loadSearchHistory().filter(x => x !== q));
+}
+
+function renderSearchHistory() {
+  const list = loadSearchHistory().slice(0, searchHistoryShown());
+  currentSearchResults = [];
+  searchHighlightIndex = -1;
+  currentHistory = list;
+  historyHighlight = -1;
+  historyMode = list.length > 0;
+  if (!list.length) {
+    searchResultsEl.innerHTML = "";
+    searchResultsEl.classList.remove("visible");
+    return;
+  }
+  searchResultsEl.innerHTML =
+    '<div class="sh-head"><span>Recent searches</span><button type="button" class="sh-clear" data-sh-clear>Clear all</button></div>' +
+    list.map((q, i) => {
+      const safe = escapeHtml(q);
+      return '<div class="sh-row"><button type="button" class="search-history-item" data-sh-i="' + i + '">' + ICON_CLOCK +
+        '<span class="sh-q">' + safe + '</span></button>' +
+        '<button type="button" class="sh-remove" data-sh-remove="' + i + '" aria-label="Remove ' + safe.replace(/"/g, "&quot;") + ' from recent searches"><span aria-hidden="true">&times;</span></button></div>';
+    }).join("");
+  searchResultsEl.classList.add("visible");
+}
+
+function runHistoryItem(i) {
+  const q = currentHistory[i];
+  if (!q) return;
+  searchInput.value = q;
+  searchInput.focus();
+  renderSearchResults(searchTopics(q));
+}
+
+function setHistoryHighlight(i) {
+  historyHighlight = i;
+  const items = searchResultsEl.querySelectorAll(".search-history-item");
+  items.forEach((el, k) => el.classList.toggle("active", k === i));
+  if (items[i] && typeof items[i].scrollIntoView === "function") items[i].scrollIntoView({ block: "nearest" });
+}
+
+function removeHistoryItem(i) {
+  const q = currentHistory[i];
+  if (q == null) return;
+  forgetSearch(q);
+  renderSearchHistory();
+  if (historyMode) setHistoryHighlight(Math.min(i, currentHistory.length - 1));
+}
+
+searchResultsEl.addEventListener("click", e => {
+  const rm = e.target.closest("[data-sh-remove]");
+  const clr = e.target.closest("[data-sh-clear]");
+  const it = e.target.closest(".search-history-item");
+  if (!rm && !clr && !it) return;
+  e.stopPropagation();                       // the list is redrawn here, so the "click outside closes it" rule must not see a detached button
+  if (rm) { removeHistoryItem(+rm.dataset.shRemove); searchInput.focus(); }
+  else if (clr) { saveSearchHistory([]); renderSearchHistory(); searchInput.focus(); }
+  else runHistoryItem(+it.dataset.shI);
+});
+searchResultsEl.addEventListener("mouseover", e => {
+  const it = e.target.closest(".search-history-item");
+  if (it && historyMode) setHistoryHighlight(+it.dataset.shI);
+});
+
 function renderSearchResults(results) {
+  historyMode = false;
   currentSearchResults = results;
   searchHighlightIndex = results.length ? 0 : -1;
 
@@ -1972,6 +2071,7 @@ function setSearchHighlight(idx) {
 function selectSearchResult(idx) {
   const r = currentSearchResults[idx];
   if (!r) return;
+  rememberSearch(searchInput.value);
   if (state.section !== r.sectionKey) switchSection(r.sectionKey);
   const dir = DATA.find(d => d.slug === r.dirSlug);
   const topic = dir && dir.topics.find(t => t.slug === r.topicSlug);
@@ -1988,19 +2088,27 @@ function closeSearchResults() {
 }
 
 searchInput.addEventListener("input", e => {
-  renderSearchResults(searchTopics(e.target.value));
+  if (!e.target.value.trim()) renderSearchHistory();
+  else renderSearchResults(searchTopics(e.target.value));
 });
 
 searchInput.addEventListener("keydown", e => {
   if (e.key === "ArrowDown") {
     e.preventDefault();
-    if (currentSearchResults.length) setSearchHighlight((searchHighlightIndex + 1) % currentSearchResults.length);
+    if (historyMode) setHistoryHighlight((historyHighlight + 1) % currentHistory.length);
+    else if (currentSearchResults.length) setSearchHighlight((searchHighlightIndex + 1) % currentSearchResults.length);
   } else if (e.key === "ArrowUp") {
     e.preventDefault();
-    if (currentSearchResults.length) setSearchHighlight((searchHighlightIndex - 1 + currentSearchResults.length) % currentSearchResults.length);
+    if (historyMode) setHistoryHighlight(historyHighlight < 0 ? currentHistory.length - 1 : (historyHighlight - 1 + currentHistory.length) % currentHistory.length);
+    else if (currentSearchResults.length) setSearchHighlight((searchHighlightIndex - 1 + currentSearchResults.length) % currentSearchResults.length);
   } else if (e.key === "Enter") {
     e.preventDefault();
-    if (searchHighlightIndex >= 0) selectSearchResult(searchHighlightIndex);
+    if (historyMode) { if (historyHighlight >= 0) runHistoryItem(historyHighlight); }
+    else if (searchHighlightIndex >= 0) selectSearchResult(searchHighlightIndex);
+    else rememberSearch(searchInput.value);
+  } else if (e.key === "Delete" && historyMode && historyHighlight >= 0) {
+    e.preventDefault();
+    removeHistoryItem(historyHighlight);
   } else if (e.key === "Escape") {
     closeSearchResults();
     searchInput.blur();
@@ -2009,9 +2117,15 @@ searchInput.addEventListener("keydown", e => {
 
 searchInput.addEventListener("focus", () => {
   if (searchInput.value.trim()) renderSearchResults(searchTopics(searchInput.value));
+  else renderSearchHistory();
+});
+searchInput.addEventListener("click", () => {
+  if (!searchInput.value.trim() && !searchResultsEl.classList.contains("visible")) renderSearchHistory();
 });
 
 document.addEventListener("click", e => {
+  // On a phone the full-screen search owns the screen (Cancel closes it), so an outside tap must not hide its list
+  if (document.body.classList.contains("m-search-open")) return;
   if (!e.target.closest(".navbar-search")) {
     searchResultsEl.classList.remove("visible");
   }
@@ -2023,6 +2137,7 @@ document.addEventListener("keydown", e => {
     e.preventDefault();
     searchInput.focus();
     searchInput.select();
+    if (!searchInput.value.trim() && !searchResultsEl.classList.contains("visible")) renderSearchHistory();
   }
 });
 

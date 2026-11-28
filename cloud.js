@@ -760,6 +760,7 @@
       accounts.forEach(p => {
         try {
           localStorage.removeItem(profileDataKey(p.id));
+          localStorage.removeItem(searchHistoryKey(p.id));
           localStorage.removeItem(META_KEY(p.id.replace(/^acct_/, "")));
         } catch (e) { /* ignore */ }
       });
