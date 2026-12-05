@@ -95,9 +95,15 @@ The complaint form is open to everyone, so someone could send junk. It already h
 
 Upload **all** of these to the same folder on GitHub (replace the old ones):
 
-`index.html`, `style.css`, `app.js`, `nav.js`, `mobile.js`, `avatar.js`, `print.js`, `feedback.js`, `cloud.js`, `admin.js`, `cloud-config.js` (with your values), `data-reference.js`, `data-grade11.js`, `data-grade12.js`, `questions-grade11.js`, `questions-grade12.js`.
+`index.html`, `style.css`, `app.js`, `nav.js`, `mobile.js`, `settings.js`, `pwa.js`, `sw.js`, `manifest.json`, `avatar.js`, `print.js`, `feedback.js`, `cloud.js`, `admin.js`, `cloud-config.js` (with your values), `data-reference.js`, `data-grade11.js`, `data-grade12.js`, `questions-grade11.js`, `questions-grade12.js`, and the five pictures `icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`.
 
 `SETUP-FIREBASE.md` and `firestore.rules` are for you: the site doesn't load them, but keep them in the repo if you like. The rules only take effect when you paste them into the Firebase console (step 5b).
+
+**The `?v=` number in `index.html`.** Every file link in `index.html` ends with a version tag such as `?v=7`. It makes browsers (and the offline copy) fetch fresh files whenever the number changes. I raise it each time I send you new files. If you ever edit a file yourself, change the number in `index.html` (every link) so visitors get your change.
+
+## Offline use and installing
+
+The site saves itself on the device the first time it opens (this needs the https address GitHub Pages gives you). After that, pages you have opened work with no internet, and **Settings** (the gear on a computer, **More → Settings** on a phone) shows the offline status and an **Install app** button. When a new version is published, a small "Refresh" notice appears; nothing changes under the reader until they press it. **Remove offline copy** in Settings clears the saved copy if something ever looks stuck.
 
 ## On a phone
 

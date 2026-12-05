@@ -3213,3 +3213,50 @@ body.boot .fb-fab       { animation: popIn 520ms var(--ease-spring) 800ms backwa
   .search-history-item { min-height: 48px; font-size: 15px; }
   .sh-remove { width: 40px; height: 40px; opacity: 1; }
 }
+
+/* =========================================================
+   Settings window
+   ========================================================= */
+.settings-panel { max-width: 620px; }
+.st-sec { padding: 16px 0 6px 0; border-top: 1px solid var(--border); }
+.st-sec:first-of-type { border-top: 0; padding-top: 4px; }
+.st-h { margin: 0 0 10px 0; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary); }
+.st-body p { margin: 0 0 10px 0; font-size: 14px; line-height: 1.55; color: var(--text-secondary); }
+.st-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 0 0 12px 0; }
+.st-row > label, .st-row > .st-label { font-size: 14px; color: var(--text-primary); }
+.st-row small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--text-tertiary); }
+.st-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px 0; }
+.st-status { display: flex; align-items: center; gap: 10px; margin: 0 0 12px 0; padding: 10px 12px; border-radius: var(--radius-sm); background: rgba(255,255,255,0.05); border: 1px solid var(--border); font-size: 13.5px; color: var(--text-primary); }
+.st-dot { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: var(--text-tertiary); }
+.st-status.ok .st-dot { background: var(--accent); box-shadow: 0 0 8px rgba(85,214,143,0.7); }
+.st-status.warn .st-dot { background: var(--accent-warm); }
+.st-seg { display: inline-flex; padding: 3px; gap: 3px; border-radius: 999px; background: rgba(0,0,0,0.25); border: 1px solid var(--border); }
+.st-seg label { position: relative; }
+.st-seg input { position: absolute; opacity: 0; inset: 0; }
+.st-seg span { display: block; padding: 7px 14px; border-radius: 999px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--text-secondary); cursor: pointer; transition: background-color 0.2s var(--ease), color 0.2s var(--ease); }
+.st-seg input:checked + span { background: var(--accent); color: #06210F; }
+.st-seg input:focus-visible + span { outline: 2px solid var(--accent-warm); outline-offset: 2px; }
+.settings-nav-btn { margin-right: 2px; }
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) { .settings-nav-btn { display: none; } }
+
+/* Offline / update notices */
+.pwa-toast {
+  position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 520;
+  display: flex; align-items: center; gap: 10px;
+  max-width: calc(100vw - 24px); padding: 8px 8px 8px 16px;
+  border-radius: 999px; background: rgba(8, 26, 18, 0.97); border: 1px solid var(--border-top);
+  box-shadow: var(--glass-shadow-sm); color: #fff; font-size: 13.5px;
+  opacity: 0; pointer-events: none; transform: translate(-50%, 16px);
+  transition: opacity 0.25s var(--ease), transform 0.3s var(--ease-out);
+}
+.pwa-toast.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+.pwa-toast-text { min-width: 0; }
+.pwa-toast-btn { flex-shrink: 0; padding: 7px 14px; border: 0; border-radius: 999px; background: rgba(255,255,255,0.12); color: #fff; font-family: var(--font-mono); font-size: 12px; font-weight: 600; cursor: pointer; }
+.pwa-toast-btn.primary { background: var(--accent); color: #06210F; }
+.st-note { font-size: 12.5px; color: var(--text-tertiary); }
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .pwa-toast { bottom: calc(var(--m-bar-b) + 12px); }
+}
+
+/* Medium-narrow windows: the logo mark is enough, so the search box keeps room to type in */
+@media (max-width: 900px) { .navbar-brand .brand-name { display: none; } }

@@ -147,6 +147,7 @@
       '<div class="m-list">' +
         '<button type="button" class="m-list-item" data-m="share">' + ic('<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>') + '<span><b>Share this page</b><small>Send a link to what you are reading</small></span></button>' +
         (window.CSNPrint ? '<button type="button" class="m-list-item" data-m="print">' + ic('<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/>') + '<span><b>Print notes</b><small>One topic, a whole unit, or topics you pick</small></span></button>' : "") +
+        '<button type="button" class="m-list-item" data-m="settings">' + ic('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>') + '<span><b>Settings</b><small>Appearance, offline use, backup</small></span></button>' +
         '<button type="button" class="m-list-item" data-m="complaint">' + ic('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.01"/>') + '<span><b>Complaint box</b><small>Report a problem or suggest an improvement</small></span></button>' +
       "</div>";
     moreOverlay.appendChild(morePanel);
@@ -209,6 +210,7 @@
     setTimeout(() => {
       if (a === "share") sharePage();
       else if (a === "print" && window.CSNPrint) window.CSNPrint.open(!!state.activeTopic);
+      else if (a === "settings" && window.CSNSettings) window.CSNSettings.open();
       else if (a === "complaint") { const f = $("feedbackBtn"); if (f) f.click(); }
     }, reduced() ? 0 : 180);
   }

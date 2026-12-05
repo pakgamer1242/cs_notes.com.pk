@@ -10,7 +10,14 @@
 <!-- Fonts load without holding the page back: if a network blocks or slows Google Fonts, the site still starts at once and uses system fonts until they arrive. -->
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CS Notes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body class="boot">
 
@@ -43,6 +50,9 @@
     </button>
     <button class="winctrl-btn print-nav-btn" id="printNavBtn" type="button" data-print-open="any" aria-haspopup="dialog" title="Print notes" aria-label="Print notes">
       <span class="winctrl-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v6H7z"/></svg></span>
+    </button>
+    <button class="winctrl-btn settings-nav-btn" id="settingsNavBtn" type="button" data-settings-open="" aria-haspopup="dialog" title="Settings" aria-label="Settings">
+      <span class="winctrl-icon" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.5a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5h0a1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg></span>
     </button>
     <div class="winctrl-group">
       <button class="winctrl-btn" id="toggleSidebarBtn" type="button" title="Minimize sidebar" aria-label="Toggle sidebar">
@@ -129,19 +139,21 @@
     <div class="study-panel image-lightbox-panel" id="imagePanel" role="dialog" aria-modal="true" aria-labelledby="imageLightboxTitle"></div>
   </div>
 
-  <script src="data-reference.js?v=6"></script>
-  <script src="data-grade11.js?v=6"></script>
-  <script src="data-grade12.js?v=6"></script>
-  <script src="questions-grade11.js?v=6"></script>
-  <script src="questions-grade12.js?v=6"></script>
-  <script src="app.js?v=6"></script>
-  <script src="nav.js?v=6"></script>
-  <script src="avatar.js?v=6"></script>
-  <script src="print.js?v=6"></script>
-  <script src="mobile.js?v=6"></script>
-  <script src="feedback.js?v=6"></script>
-  <script src="cloud-config.js?v=6"></script>
-  <script src="cloud.js?v=6"></script>
-  <script src="admin.js?v=6"></script>
+  <script src="data-reference.js?v=7"></script>
+  <script src="data-grade11.js?v=7"></script>
+  <script src="data-grade12.js?v=7"></script>
+  <script src="questions-grade11.js?v=7"></script>
+  <script src="questions-grade12.js?v=7"></script>
+  <script src="app.js?v=7"></script>
+  <script src="nav.js?v=7"></script>
+  <script src="avatar.js?v=7"></script>
+  <script src="print.js?v=7"></script>
+  <script src="settings.js?v=7"></script>
+  <script src="pwa.js?v=7"></script>
+  <script src="mobile.js?v=7"></script>
+  <script src="feedback.js?v=7"></script>
+  <script src="cloud-config.js?v=7"></script>
+  <script src="cloud.js?v=7"></script>
+  <script src="admin.js?v=7"></script>
 </body>
 </html>
